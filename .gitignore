@@ -1,0 +1,10 @@
+out/
+*.o
+*.ko
+*.cmd
+*.dtb
+*.dtbo
+.config
+.config.old
+logs/
+firmware/
