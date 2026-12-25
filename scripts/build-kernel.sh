@@ -11,6 +11,7 @@ Builds the ginkgo 5.15 kernel, dtbo.img, and boot.img.
 
 Options:
   -p, --permissive   Add androidboot.selinux=permissive to the boot cmdline
+  --skip-initramfs   Enable CONFIG_INIT_SKIP_INITRAMFS for legacy SAR boot
   -r, --ramdisk PATH Use a custom ramdisk image
   --no-ramdisk       Pack boot.img without a ramdisk
   -h, --help         Show this help and exit
@@ -37,10 +38,12 @@ Environment:
   JOBS            Parallel build jobs (default: nproc)
   BUILD_LOG       Kernel build log (default: <build repo>/logs/build-kernel.log)
   PERMISSIVE      Set to 1 to build with SELinux permissive (same as --permissive)
+  SKIP_INITRAMFS  Set to 1 to honor skip_initramfs (same as --skip-initramfs)
 
 Examples:
   ./build-kernel.sh
   ./build-kernel.sh --permissive
+  ./build-kernel.sh --skip-initramfs
   ./build-kernel.sh --ramdisk /path/to/ramdisk
   ./build-kernel.sh --no-ramdisk
 EOF
@@ -54,6 +57,9 @@ while [ $# -gt 0 ]; do
 			;;
 		-p|--permissive)
 			PERMISSIVE=1
+			;;
+		--skip-initramfs)
+			SKIP_INITRAMFS=1
 			;;
 		-r|--ramdisk)
 			shift
@@ -72,7 +78,7 @@ while [ $# -gt 0 ]; do
 	esac
 	shift
 done
-export PERMISSIVE PACK_RAMDISK RAMDISK
+export PERMISSIVE SKIP_INITRAMFS PACK_RAMDISK RAMDISK
 
 source "$ROOT/scripts/toolchain.sh"
 
@@ -92,6 +98,9 @@ echo "==> merge trinket + ginkgo fragments"
 
 "$KERNEL_DIR/scripts/config" --file "$OUT_DIR/.config" --disable WERROR
 "$KERNEL_DIR/scripts/config" --file "$OUT_DIR/.config" --set-str LOCALVERSION "-ginkgo"
+if [ "${SKIP_INITRAMFS:-0}" = "1" ]; then
+	"$KERNEL_DIR/scripts/config" --file "$OUT_DIR/.config" --enable INIT_SKIP_INITRAMFS
+fi
 
 echo "==> olddefconfig"
 make -C "$KERNEL_DIR" O="$OUT_DIR" ARCH=arm64 olddefconfig
