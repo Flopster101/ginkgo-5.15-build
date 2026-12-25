@@ -12,6 +12,7 @@ Builds the ginkgo 5.15 kernel, dtbo.img, and boot.img.
 Options:
   -p, --permissive   Add androidboot.selinux=permissive to the boot cmdline
   --skip-initramfs   Enable CONFIG_INIT_SKIP_INITRAMFS for legacy SAR boot
+  --uart             Add earlycon UART logging parameters to the boot cmdline
   -r, --ramdisk PATH Use a custom ramdisk image
   --no-ramdisk       Pack boot.img without a ramdisk
   -h, --help         Show this help and exit
@@ -34,16 +35,18 @@ Environment:
   RAMDISK         Ramdisk image for boot.img (default: <build repo>/default-ramdisk.cpio.gz)
   PACK_RAMDISK    Set to 0 to pack boot.img without a ramdisk
   BOOTIMG         Output boot image path (default: $OUT_DIR/boot.img)
-  CMDLINE         Override the boot cmdline (permissive flag is ignored)
+  CMDLINE         Override the boot cmdline (permissive and uart flags are ignored)
   JOBS            Parallel build jobs (default: nproc)
   BUILD_LOG       Kernel build log (default: <build repo>/logs/build-kernel.log)
   PERMISSIVE      Set to 1 to build with SELinux permissive (same as --permissive)
   SKIP_INITRAMFS  Set to 1 to honor skip_initramfs (same as --skip-initramfs)
+  UART            Set to 1 to enable earlycon UART logging (same as --uart)
 
 Examples:
   ./build-kernel.sh
   ./build-kernel.sh --permissive
   ./build-kernel.sh --skip-initramfs
+  ./build-kernel.sh --uart
   ./build-kernel.sh --ramdisk /path/to/ramdisk
   ./build-kernel.sh --no-ramdisk
 EOF
@@ -60,6 +63,9 @@ while [ $# -gt 0 ]; do
 			;;
 		--skip-initramfs)
 			SKIP_INITRAMFS=1
+			;;
+		--uart)
+			UART=1
 			;;
 		-r|--ramdisk)
 			shift
@@ -78,7 +84,7 @@ while [ $# -gt 0 ]; do
 	esac
 	shift
 done
-export PERMISSIVE SKIP_INITRAMFS PACK_RAMDISK RAMDISK
+export PERMISSIVE SKIP_INITRAMFS UART PACK_RAMDISK RAMDISK
 
 source "$ROOT/scripts/toolchain.sh"
 

@@ -17,6 +17,9 @@ if [ -z "${CMDLINE:-}" ]; then
 	if [ "$PERMISSIVE" = 1 ]; then
 		CMDLINE="$CMDLINE androidboot.selinux=permissive"
 	fi
+	if [ "$UART" = 1 ]; then
+		CMDLINE="$CMDLINE earlycon=qcom_geni,0x4a90000 keep_bootcon ignore_loglevel loglevel=8 clk_ignore_unused"
+	fi
 fi
 [ "${#CMDLINE}" -lt 512 ] || { echo "cmdline is ${#CMDLINE} bytes; mkbootimg truncates at 512" >&2; exit 1; }
 

@@ -36,16 +36,18 @@ From the kernel root:
     ./build-kernel.sh
     ./build-kernel.sh --permissive
     ./build-kernel.sh --skip-initramfs
+    ./build-kernel.sh --uart
     ./build-kernel.sh --ramdisk /path/to/ramdisk
     ./build-kernel.sh --no-ramdisk
     ./build-kernel.sh --help
 
 `build-kernel.sh` writes `Image.gz`, `dtbo.img`, and `boot.img` under `out/`.
 The default cmdline boots with SELinux enforcing; pass `--permissive` to add
-`androidboot.selinux=permissive`, and `--skip-initramfs` to enable
-`CONFIG_INIT_SKIP_INITRAMFS` for legacy system-as-root bootloaders. A default
-LineageOS ramdisk is bundled; override it with `--ramdisk PATH` (or `RAMDISK`),
-or skip it with `--no-ramdisk`.
+`androidboot.selinux=permissive`, `--skip-initramfs` to enable
+`CONFIG_INIT_SKIP_INITRAMFS` for legacy system-as-root bootloaders, and
+`--uart` to enable earlycon serial logging. A default LineageOS ramdisk is
+bundled; override it with `--ramdisk PATH` (or `RAMDISK`), or skip it with
+`--no-ramdisk`.
 
 Environment overrides: `KERNEL_DIR`, `MODULES_DIR`, `DTS_DIR`, `CLANG_DIR`,
 `TOOLCHAIN_ROOT`, `TOOLCHAIN_NAME`, `OUT_DIR`, `RAMDISK`, `BOOTIMG`, `JOBS`,
