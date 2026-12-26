@@ -15,12 +15,14 @@ Options:
   --uart             Add earlycon UART logging parameters to the boot cmdline
   -r, --ramdisk PATH Use a custom ramdisk image
   --no-ramdisk       Pack boot.img without a ramdisk
+  -z, --zip          Pack a flashable recovery zip with boot.img and dtbo.img
   -h, --help         Show this help and exit
 
 Outputs:
   $OUT_DIR/arch/arm64/boot/Image.gz
   $OUT_DIR/dtbo.img
   $OUT_DIR/boot.img
+  $OUT_DIR/ginkgo-5.15-<timestamp>-<class>.zip (with --zip)
 
 Environment:
   KERNEL_DIR      Kernel tree (default: current directory if it is the kernel
@@ -41,6 +43,8 @@ Environment:
   PERMISSIVE      Set to 1 to build with SELinux permissive (same as --permissive)
   SKIP_INITRAMFS  Set to 1 to honor skip_initramfs (same as --skip-initramfs)
   UART            Set to 1 to enable earlycon UART logging (same as --uart)
+  MAKE_ZIP        Set to 1 to pack a flashable zip (same as --zip)
+  ZIP_OUT         Output flashable zip path (default: $OUT_DIR/ginkgo-5.15-...)
 
 Examples:
   ./build-kernel.sh
@@ -49,6 +53,7 @@ Examples:
   ./build-kernel.sh --uart
   ./build-kernel.sh --ramdisk /path/to/ramdisk
   ./build-kernel.sh --no-ramdisk
+  ./build-kernel.sh --zip
 EOF
 }
 
@@ -76,6 +81,9 @@ while [ $# -gt 0 ]; do
 		--no-ramdisk)
 			PACK_RAMDISK=0
 			;;
+		-z|--zip)
+			MAKE_ZIP=1
+			;;
 		*)
 			echo "error: unknown argument: $1" >&2
 			usage >&2
@@ -84,7 +92,7 @@ while [ $# -gt 0 ]; do
 	esac
 	shift
 done
-export PERMISSIVE SKIP_INITRAMFS UART PACK_RAMDISK RAMDISK
+export PERMISSIVE SKIP_INITRAMFS UART MAKE_ZIP PACK_RAMDISK RAMDISK
 
 source "$ROOT/scripts/toolchain.sh"
 
@@ -152,3 +160,8 @@ bash "$ROOT/scripts/make-dtbo.sh"
 
 echo "==> build boot.img"
 bash "$ROOT/scripts/build-bootimg.sh"
+
+if [ "${MAKE_ZIP:-0}" = "1" ]; then
+	echo "==> build flashable zip"
+	bash "$ROOT/scripts/make-zip.sh"
+fi

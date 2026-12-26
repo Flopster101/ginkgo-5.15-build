@@ -39,6 +39,7 @@ From the kernel root:
     ./build-kernel.sh --uart
     ./build-kernel.sh --ramdisk /path/to/ramdisk
     ./build-kernel.sh --no-ramdisk
+    ./build-kernel.sh --zip
     ./build-kernel.sh --help
 
 `build-kernel.sh` writes `Image.gz`, `dtbo.img`, and `boot.img` under `out/`.
@@ -47,7 +48,8 @@ The default cmdline boots with SELinux enforcing; pass `--permissive` to add
 `CONFIG_INIT_SKIP_INITRAMFS` for legacy system-as-root bootloaders, and
 `--uart` to enable earlycon serial logging. A default LineageOS ramdisk is
 bundled; override it with `--ramdisk PATH` (or `RAMDISK`), or skip it with
-`--no-ramdisk`.
+`--no-ramdisk`. Pass `--zip` (or run `scripts/make-zip.sh`) to pack `boot.img`
+and `dtbo.img` into a timestamped recovery-flashable zip named by build class.
 
 Environment overrides: `KERNEL_DIR`, `MODULES_DIR`, `DTS_DIR`, `CLANG_DIR`,
 `TOOLCHAIN_ROOT`, `TOOLCHAIN_NAME`, `OUT_DIR`, `RAMDISK`, `BOOTIMG`, `JOBS`,
